@@ -2,6 +2,12 @@ const BOM = String.fromCharCode(0xfeff)
 
 /** Escapa un valor CSV: comillas dobles y separadores/saltos de línea entre comillas. */
 export function csvCell(value: string, separator: string): string {
+  // Defensa contra inyección de fórmulas: Excel interpreta como fórmula lo que empieza por = + - @ (o tab/CR).
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  return quote(safe, separator)
+}
+
+function quote(value: string, separator: string): string {
   const needsQuotes =
     value.includes(separator) || value.includes('"') || value.includes('\n') || value.includes('\r')
   return needsQuotes ? `"${value.replaceAll('"', '""')}"` : value

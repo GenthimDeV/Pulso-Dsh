@@ -92,6 +92,7 @@
       "subtitle": "Por semana; la última está en curso",
       "created": "Creados",
       "resolved": "Resueltos",
+      "weekShort": "S{{n}}",
       "weekOf": "{{label}} · desde el {{date}}",
       "summary": "Gráfica de barras por semana: {{created}} tickets creados y {{resolved}} resueltos en {{weeks}} semanas."
     },
@@ -101,6 +102,8 @@
       "created": "Creados",
       "resolved": "Resueltos",
       "avgTime": "Tiempo medio",
+      "avgHours": "Tiempo medio (h)",
+      "targetHours": "Objetivo SLA (h)",
       "sla": "SLA cumplido"
     },
     "byCategory": {
@@ -115,7 +118,7 @@
     },
     "byAgent": {
       "title": "Por agente",
-      "note": "Los resueltos se atribuyen al agente asignado actualmente; los que no tienen asignado no aparecen aquí.",
+      "note": "Los resueltos se atribuyen al agente asignado actualmente; los que no tienen asignado o son de agentes inactivos no aparecen aquí. Las barras se calculan sobre todos los resueltos del periodo, así que no suman 100 %.",
       "name": "Agente"
     }
   },

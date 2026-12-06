@@ -28,12 +28,15 @@ interface TableRow {
   label: string
   /** Valores numéricos ya formateados; la barra de proporción se pinta en la columna `barColumn`. */
   values: string[]
+  /** Valores para el CSV si difieren de los de la tabla (p. ej. columnas numéricas sin unidades). */
+  csvValues?: string[]
   share?: number
 }
 
 interface TableTotal {
   label: string
   values: string[]
+  csvValues?: string[]
 }
 
 function ReportTable({
@@ -42,6 +45,7 @@ function ReportTable({
   note,
   firstHeader,
   headers,
+  csvHeaders,
   rows,
   total,
   barColumn,
@@ -53,6 +57,8 @@ function ReportTable({
   note?: string
   firstHeader: string
   headers: string[]
+  /** Cabeceras del CSV si difieren de las de la tabla. */
+  csvHeaders?: string[]
   rows: TableRow[]
   total?: TableTotal
   /** Índice (en `headers`) de la columna que lleva la barra de proporción. */
@@ -64,8 +70,11 @@ function ReportTable({
   const separator = i18n.language.startsWith('es') ? ';' : ','
 
   function exportCsv() {
-    const lines = [[firstHeader, ...headers], ...rows.map((row) => [row.label, ...row.values])]
-    if (total) lines.push([total.label, ...total.values])
+    const lines = [
+      [firstHeader, ...(csvHeaders ?? headers)],
+      ...rows.map((row) => [row.label, ...(row.csvValues ?? row.values)]),
+    ]
+    if (total) lines.push([total.label, ...(total.csvValues ?? total.values)])
     downloadCsv(`informe-${exportName}-${range}.csv`, toCsv(lines, separator))
   }
 
@@ -205,7 +214,7 @@ function WeeklyChart({ data }: { data: MetricsReports }) {
   const { t } = useTranslation()
   const f = useFormatters()
   const points = data.weekly.map((week) => ({
-    label: `S${isoWeek(week.week_start)}`,
+    label: t('reportsPage.weekly.weekShort', { n: isoWeek(week.week_start) }),
     created: week.created,
     resolved: week.resolved,
   }))
@@ -256,7 +265,9 @@ function WeeklyChart({ data }: { data: MetricsReports }) {
                 t(`reportsPage.weekly.${String(name)}`),
               ]}
               labelFormatter={(label, items) => {
-                const start = data.weekly.find((w) => `S${isoWeek(w.week_start)}` === label)
+                const start = data.weekly.find(
+                  (w) => t('reportsPage.weekly.weekShort', { n: isoWeek(w.week_start) }) === label,
+                )
                 const first = items?.length ? start?.week_start : undefined
                 return first
                   ? t('reportsPage.weekly.weekOf', {
@@ -280,6 +291,9 @@ function useCellFormats() {
   const f = useFormatters()
   return {
     count: (value: number) => f.number(value, { useGrouping: false }),
+    /** Horas como número plano (sin unidad) para el CSV; vacío si no hay dato. */
+    hoursNumber: (value: number | null) =>
+      value === null ? '' : f.number(value, { maximumFractionDigits: 1, useGrouping: false }),
     hours: (value: number | null) =>
       value === null
         ? '—'
@@ -332,6 +346,13 @@ function Tables({ data }: { data: MetricsReports }) {
       `${c.hours(row.avg_hours)} / ${c.hours(row.sla_target_hours)}`,
       c.sla(row.sla_met, row.resolved),
     ],
+    csvValues: [
+      c.count(row.created),
+      c.count(row.resolved),
+      c.hoursNumber(row.avg_hours),
+      c.hoursNumber(row.sla_target_hours),
+      c.sla(row.sla_met, row.resolved),
+    ],
   }))
   const agents: TableRow[] = data.by_agent.map((row) => ({
     key: row.id,
@@ -360,7 +381,23 @@ function Tables({ data }: { data: MetricsReports }) {
         firstHeader={t('reportsPage.byPriority.name')}
         headers={[col.created, col.resolved, t('reportsPage.byPriority.avgVsTarget'), col.sla]}
         rows={priorities}
-        total={totalRow(t('reportsPage.total'))}
+        csvHeaders={[
+          col.created,
+          col.resolved,
+          t('reportsPage.col.avgHours'),
+          t('reportsPage.col.targetHours'),
+          col.sla,
+        ]}
+        total={{
+          ...totalRow(t('reportsPage.total')),
+          csvValues: [
+            c.count(totals.created),
+            c.count(totals.resolved),
+            c.hoursNumber(totals.avg_hours),
+            '',
+            c.sla(totals.sla_met, totals.resolved),
+          ],
+        }}
         barColumn={1}
         exportName="prioridades"
         range={data.range}

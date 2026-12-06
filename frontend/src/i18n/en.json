@@ -92,6 +92,7 @@
       "subtitle": "Per week; the last one is in progress",
       "created": "Created",
       "resolved": "Resolved",
+      "weekShort": "W{{n}}",
       "weekOf": "{{label}} · from {{date}}",
       "summary": "Weekly bar chart: {{created}} tickets created and {{resolved}} resolved over {{weeks}} weeks."
     },
@@ -101,6 +102,8 @@
       "created": "Created",
       "resolved": "Resolved",
       "avgTime": "Average time",
+      "avgHours": "Average time (h)",
+      "targetHours": "SLA target (h)",
       "sla": "SLA met"
     },
     "byCategory": {
@@ -115,7 +118,7 @@
     },
     "byAgent": {
       "title": "By agent",
-      "note": "Resolved tickets are credited to the currently assigned agent; unassigned ones are not listed here.",
+      "note": "Resolved tickets are credited to the currently assigned agent; unassigned ones and those of inactive agents are not listed here. Bars are based on all tickets resolved in the period, so they do not add up to 100%.",
       "name": "Agent"
     }
   },
