@@ -434,7 +434,7 @@ function TicketView({ ticket, isAgent, back }: TicketViewProps) {
 
         <aside
           aria-label={t('detail.detailsLabel')}
-          className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-16"
+          className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
         >
           <section
             aria-labelledby="detail-details"

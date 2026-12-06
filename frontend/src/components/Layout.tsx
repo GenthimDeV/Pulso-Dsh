@@ -62,7 +62,7 @@ export function Layout() {
           id="contenido"
           ref={mainRef}
           tabIndex={-1}
-          className="mx-auto w-full max-w-page flex-1 px-4 py-5 outline-none md:px-6 lg:px-8"
+          className="mx-auto w-full max-w-page flex-1 scroll-mt-16 px-4 py-5 outline-none md:px-6 lg:px-8"
         >
           <ErrorBoundary
             key={pathname}

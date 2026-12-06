@@ -40,6 +40,10 @@
   --color-st-in-progress: #f0a23b;
   --color-st-resolved: #0e7c66;
 
+  /* Chip de tono positivo (tendencia favorable). */
+  --color-good-bg: #e0f4ee;
+  --color-good: #0b6553;
+
   --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;

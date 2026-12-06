@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
@@ -171,6 +171,26 @@ export function TicketList({ variant = 'all' }: TicketListProps) {
   const to = from + rows.length - 1
   const fetchingNewData = list.isPlaceholderData
 
+  // Altura de la tabla = lo que queda de ventana bajo ella; se adapta si los filtros se envuelven.
+  const tableRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = tableRef.current
+    if (!el) return
+    const fit = () => {
+      const desktop = window.matchMedia('(min-width: 1024px)').matches
+      const top = el.getBoundingClientRect().top + window.scrollY
+      el.style.maxHeight = desktop ? `${Math.max(window.innerHeight - top - 56, 240)}px` : ''
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    const ro = new ResizeObserver(fit)
+    ro.observe(document.body)
+    return () => {
+      window.removeEventListener('resize', fit)
+      ro.disconnect()
+    }
+  })
+
   return (
     <section className="flex flex-col gap-4">
       <PageHeader
@@ -293,9 +313,7 @@ export function TicketList({ variant = 'all' }: TicketListProps) {
         aria-busy={list.isFetching}
         className="panel overflow-hidden"
       >
-        <div
-          className={`overflow-auto lg:max-h-[calc(100dvh-19rem)] ${fetchingNewData ? 'opacity-60' : ''}`}
-        >
+        <div ref={tableRef} className={`overflow-auto ${fetchingNewData ? 'opacity-60' : ''}`}>
           <table className="w-full min-w-[56rem] border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-text-3">

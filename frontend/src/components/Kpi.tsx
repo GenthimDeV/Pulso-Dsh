@@ -55,7 +55,7 @@ export function Sparkline({
 type Tone = 'bad' | 'good' | 'neutral'
 const CHIP_TONES: Record<Tone, string> = {
   bad: 'bg-prio-urgent-bg text-prio-urgent',
-  good: 'bg-[#e0f4ee] text-[#0b6553]',
+  good: 'bg-good-bg text-good',
   neutral: 'bg-prio-low-bg text-text-2',
 }
 

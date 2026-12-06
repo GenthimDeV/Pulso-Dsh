@@ -82,12 +82,12 @@ export function Login() {
         <main className="grid place-items-center p-4">
           <div className="panel w-full max-w-md p-6 sm:p-8">
             <div className="flex items-center justify-between">
-              <h1>
+              <div>
                 <Logo className="lg:hidden" />
-                <span className="hidden font-display text-xl font-bold lg:inline">
+                <h1 className="sr-only font-display text-xl font-bold lg:not-sr-only">
                   {t('auth.signIn')}
-                </span>
-              </h1>
+                </h1>
+              </div>
               <label htmlFor="login-lang" className="sr-only">
                 {t('header.language')}
               </label>
