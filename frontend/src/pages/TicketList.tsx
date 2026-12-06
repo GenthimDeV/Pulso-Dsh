@@ -52,15 +52,24 @@ function pageWindow(current: number, total: number): number[] {
   return Array.from({ length: size }, (_, index) => start + index)
 }
 
-export function TicketList() {
+const MINE_STATUSES: readonly Status[] = ['assigned', 'in_progress', 'resolved']
+
+interface TicketListProps {
+  /** `mine`: tickets asignados al usuario actual (filtro fijo, sin abiertos, orden por SLA). */
+  variant?: 'all' | 'mine'
+}
+
+export function TicketList({ variant = 'all' }: TicketListProps) {
+  const mine = variant === 'mine'
+  const statuses: readonly Status[] = mine ? MINE_STATUSES : STATUSES
   const { t } = useTranslation()
   const { user } = useAuth()
   const isAgent = user?.role === 'agent'
   const [params, setParams] = useSearchParams()
 
-  const status = parseOption(params.get('status'), STATUSES)
+  const status = parseOption(params.get('status'), statuses)
   const priority = parseOption(params.get('priority'), PRIORITIES)
-  const assignee = isAgent ? parseAssignee(params.get('assignee')) : undefined
+  const assignee = mine ? 'me' : isAgent ? parseAssignee(params.get('assignee')) : undefined
   const search = params.get('search')?.trim() ?? ''
   const page = parsePage(params.get('page'))
 
@@ -98,16 +107,18 @@ export function TicketList() {
   }, [query, search, update])
 
   const filters: TicketFilters = { priority, assignee, search: search || undefined }
+  // En "Asignados a mí" los vivos se ordenan por vencimiento del SLA (lo más urgente primero).
+  const ordering = mine && status !== 'resolved' ? 'sla_due_at' : undefined
 
   const list = useQuery({
-    queryKey: ['tickets', 'list', filters, status, page],
-    queryFn: ({ signal }) => fetchTickets({ ...filters, status, page }, signal),
+    queryKey: ['tickets', 'list', filters, status, page, ordering],
+    queryFn: ({ signal }) => fetchTickets({ ...filters, status, page, ordering }, signal),
     placeholderData: keepPreviousData,
   })
 
   // Un contador por estado con los filtros actuales; "Todos" es su suma.
   const counts = useQueries({
-    queries: STATUSES.map((s) => ({
+    queries: statuses.map((s) => ({
       queryKey: ['tickets', 'count', filters, s],
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         fetchTickets({ ...filters, status: s, page: 1, pageSize: 1 }, signal),
@@ -132,7 +143,7 @@ export function TicketList() {
     if (outOfRange) update({})
   }, [outOfRange, update])
 
-  const hasFilters = Boolean(status || priority || assignee || search || query)
+  const hasFilters = Boolean(status || priority || (!mine && assignee) || search || query)
   function clearFilters() {
     setQuery('')
     update({ status: undefined, priority: undefined, assignee: undefined, search: undefined })
@@ -140,7 +151,7 @@ export function TicketList() {
 
   const tabs: { key: Status | undefined; label: string; count: number | undefined }[] = [
     { key: undefined, label: t('tickets.tabs.all'), count: totalCount },
-    ...STATUSES.map((s, index) => ({
+    ...statuses.map((s, index) => ({
       key: s,
       label: t(`tickets.status.${s}`),
       count: countOf(index),
@@ -158,9 +169,15 @@ export function TicketList() {
   return (
     <section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-bold tracking-tight">{t('nav.tickets')}</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">
+          {mine ? t('nav.assigned') : t('nav.tickets')}
+        </h1>
         <p className="text-sm text-text-3">
-          {isAgent ? t('tickets.subtitleAgent') : t('tickets.subtitleRequester')}
+          {mine
+            ? t('tickets.subtitleMine')
+            : isAgent
+              ? t('tickets.subtitleAgent')
+              : t('tickets.subtitleRequester')}
         </p>
       </div>
 
@@ -235,7 +252,7 @@ export function TicketList() {
             ))}
           </select>
         </div>
-        {isAgent && (
+        {isAgent && !mine && (
           <div className="flex basis-44 flex-[1_1_11rem] flex-col gap-1.5">
             <label htmlFor="ticket-assignee" className="text-xs font-semibold text-text-2">
               {t('tickets.filters.agent')}
@@ -291,9 +308,11 @@ export function TicketList() {
                 <th scope="col" className="px-3 py-3 font-semibold">
                   {t('tickets.columns.status')}
                 </th>
-                <th scope="col" className="px-3 py-3 font-semibold">
-                  {t('tickets.columns.agent')}
-                </th>
+                {!mine && (
+                  <th scope="col" className="px-3 py-3 font-semibold">
+                    {t('tickets.columns.agent')}
+                  </th>
+                )}
                 <th scope="col" className="px-3 py-3 font-semibold">
                   {t('tickets.columns.updated')}
                 </th>
@@ -308,6 +327,7 @@ export function TicketList() {
                   key={ticket.code}
                   ticket={ticket}
                   showRequester={isAgent}
+                  showAgent={!mine}
                   now={list.dataUpdatedAt}
                 />
               ))}
@@ -350,8 +370,12 @@ export function TicketList() {
               <circle cx="18" cy="18" r="11" />
               <path d="M26 26l8 8M14 18h8" />
             </svg>
-            <p className="font-display text-lg font-semibold">{t('tickets.empty.title')}</p>
-            <p className="text-sm text-text-3">{t('tickets.empty.hint')}</p>
+            <p className="font-display text-lg font-semibold">
+              {mine && !hasFilters ? t('tickets.emptyMine.title') : t('tickets.empty.title')}
+            </p>
+            <p className="text-sm text-text-3">
+              {mine && !hasFilters ? t('tickets.emptyMine.hint') : t('tickets.empty.hint')}
+            </p>
           </div>
         )}
 
@@ -405,11 +429,12 @@ export function TicketList() {
 interface TicketRowProps {
   ticket: TicketListItem
   showRequester: boolean
+  showAgent: boolean
   /** Instante de la última carga de la lista: referencia estable para "esperando" y el SLA. */
   now: number
 }
 
-function TicketRow({ ticket, showRequester, now }: TicketRowProps) {
+function TicketRow({ ticket, showRequester, showAgent, now }: TicketRowProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const resolved = ticket.status === 'resolved'
@@ -438,16 +463,18 @@ function TicketRow({ ticket, showRequester, now }: TicketRowProps) {
       <td className="px-3 py-3.5">
         <StatusBadge status={ticket.status} />
       </td>
-      <td className="px-3 py-3.5">
-        {ticket.assignee ? (
-          <span className="inline-flex items-center gap-2 text-text-2">
-            <UserAvatar user={ticket.assignee} className="size-6.5 text-[0.6875rem]" />
-            {displayName(ticket.assignee)}
-          </span>
-        ) : (
-          <span className="text-text-3">{t('tickets.unassigned')}</span>
-        )}
-      </td>
+      {showAgent && (
+        <td className="px-3 py-3.5">
+          {ticket.assignee ? (
+            <span className="inline-flex items-center gap-2 text-text-2">
+              <UserAvatar user={ticket.assignee} className="size-6.5 text-[0.6875rem]" />
+              {displayName(ticket.assignee)}
+            </span>
+          ) : (
+            <span className="text-text-3">{t('tickets.unassigned')}</span>
+          )}
+        </td>
+      )}
       <td className="px-3 py-3.5 text-text-3">
         <time dateTime={ticket.updated_at} title={format.date(ticket.updated_at)}>
           {format.relative(ticket.updated_at)}

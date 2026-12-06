@@ -75,6 +75,7 @@
     "subtitleAgent": "Todos los tickets de soporte · datos ficticios",
     "subtitleRequester": "Tus tickets de soporte · datos ficticios",
     "unassigned": "Sin asignar",
+    "subtitleMine": "Tus tickets, ordenados por vencimiento del SLA",
     "loading": "Cargando tickets…",
     "retry": "Reintentar",
     "results": "Resultados",
@@ -118,6 +119,10 @@
     "empty": {
       "title": "Ningún ticket coincide",
       "hint": "Prueba con otro estado o limpia los filtros."
+    },
+    "emptyMine": {
+      "title": "Nada asignado a ti",
+      "hint": "Cuando tomes o te asignen un ticket aparecerá aquí."
     },
     "pagination": {
       "label": "Paginación",

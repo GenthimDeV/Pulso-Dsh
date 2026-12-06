@@ -35,7 +35,7 @@ export function App() {
                 </Route>
                 <Route element={<RequireRole roles={AGENT_ONLY} />}>
                   <Route index element={<Dashboard />} />
-                  <Route path="asignados" element={<Placeholder title={t('nav.assigned')} />} />
+                  <Route path="asignados" element={<TicketList variant="mine" />} />
                   <Route path="agentes" element={<Placeholder title={t('nav.agents')} />} />
                   <Route path="informes" element={<Placeholder title={t('nav.reports')} />} />
                 </Route>
