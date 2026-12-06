@@ -16,6 +16,7 @@ import {
   type TicketListItem,
 } from '../api/tickets'
 import { useAuth } from '../auth/AuthContext'
+import { PageHeader } from '../components/PageHeader'
 import {
   PriorityBadge,
   STATUS_DOT_CLASSES,
@@ -27,7 +28,9 @@ import { useNow } from '../lib/useNow'
 
 const SEARCH_DEBOUNCE_MS = 300
 const FIELD_CLASSES =
-  'h-10 rounded-md border border-line bg-surface px-3 text-sm text-text placeholder:text-text-3'
+  'h-9 rounded-md border border-line bg-surface px-3 text-sm text-text placeholder:text-text-3'
+/** Cabecera fija: se queda arriba al desplazar la tabla; la línea inferior va en sombra porque `border-collapse` no la pinta en celdas pegajosas. */
+const TH = 'sticky top-0 z-10 bg-bg py-2 font-semibold shadow-[inset_0_-1px_0_var(--color-line)]'
 const PAGE_BUTTON_CLASSES =
   'grid size-9 place-items-center rounded-md border border-line bg-surface text-sm hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40'
 
@@ -169,19 +172,17 @@ export function TicketList({ variant = 'all' }: TicketListProps) {
   const fetchingNewData = list.isPlaceholderData
 
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-bold tracking-tight">
-          {mine ? t('nav.assigned') : t('nav.tickets')}
-        </h1>
-        <p className="text-sm text-text-3">
-          {mine
+    <section className="flex flex-col gap-4">
+      <PageHeader
+        title={mine ? t('nav.assigned') : t('nav.tickets')}
+        subtitle={
+          mine
             ? t('tickets.subtitleMine')
             : isAgent
               ? t('tickets.subtitleAgent')
-              : t('tickets.subtitleRequester')}
-        </p>
-      </div>
+              : t('tickets.subtitleRequester')
+        }
+      />
 
       <div
         role="tablist"
@@ -280,7 +281,7 @@ export function TicketList({ variant = 'all' }: TicketListProps) {
           type="button"
           onClick={clearFilters}
           disabled={!hasFilters}
-          className="h-10 rounded-md px-3 text-sm font-semibold text-accent-text hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:no-underline"
+          className="h-9 rounded-md px-3 text-sm font-semibold text-accent-text hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:no-underline"
         >
           {t('tickets.filters.clear')}
         </button>
@@ -290,35 +291,37 @@ export function TicketList({ variant = 'all' }: TicketListProps) {
         role="tabpanel"
         aria-label={t('tickets.results')}
         aria-busy={list.isFetching}
-        className="overflow-hidden rounded-2xl border border-line bg-surface"
+        className="panel overflow-hidden"
       >
-        <div className={`overflow-x-auto ${fetchingNewData ? 'opacity-60' : ''}`}>
+        <div
+          className={`overflow-auto lg:max-h-[calc(100dvh-19rem)] ${fetchingNewData ? 'opacity-60' : ''}`}
+        >
           <table className="w-full min-w-[56rem] border-collapse text-sm">
             <thead>
-              <tr className="bg-bg/60 text-left text-xs uppercase tracking-wide text-text-3">
-                <th scope="col" className="px-5 py-3 font-semibold">
+              <tr className="text-left text-xs uppercase tracking-wide text-text-3">
+                <th scope="col" className={`${TH} px-4`}>
                   {t('tickets.columns.ticket')}
                 </th>
                 {isAgent && (
-                  <th scope="col" className="px-3 py-3 font-semibold">
+                  <th scope="col" className={`${TH} px-3`}>
                     {t('tickets.columns.requester')}
                   </th>
                 )}
-                <th scope="col" className="px-3 py-3 font-semibold">
+                <th scope="col" className={`${TH} px-3`}>
                   {t('tickets.columns.priority')}
                 </th>
-                <th scope="col" className="px-3 py-3 font-semibold">
+                <th scope="col" className={`${TH} px-3`}>
                   {t('tickets.columns.status')}
                 </th>
                 {!mine && (
-                  <th scope="col" className="px-3 py-3 font-semibold">
+                  <th scope="col" className={`${TH} px-3`}>
                     {t('tickets.columns.agent')}
                   </th>
                 )}
-                <th scope="col" className="px-3 py-3 font-semibold">
+                <th scope="col" className={`${TH} px-3`}>
                   {t('tickets.columns.updated')}
                 </th>
-                <th scope="col" className="px-5 py-3 text-right font-semibold">
+                <th scope="col" className={`${TH} px-4 text-right`}>
                   {t('tickets.columns.waiting')}
                 </th>
               </tr>
@@ -382,7 +385,7 @@ export function TicketList({ variant = 'all' }: TicketListProps) {
         )}
 
         {rows.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3.5 text-sm text-text-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-sm text-text-3">
             <span>{t('tickets.showing', { from, to, total })}</span>
             {totalPages > 1 && (
               <nav aria-label={t('tickets.pagination.label')} className="flex gap-1.5">
@@ -444,8 +447,8 @@ function TicketRow({ ticket, showRequester, showAgent, now }: TicketRowProps) {
   const late = !resolved && now > new Date(ticket.sla_due_at).getTime()
 
   return (
-    <tr className="border-t border-line">
-      <td className="px-5 py-3.5">
+    <tr className="border-t border-line hover:bg-bg/60">
+      <td className="px-4 py-2">
         <Link
           to={`/tickets/${ticket.code}`}
           className="flex flex-col gap-0.5 text-text no-underline hover:text-accent-text"
@@ -456,17 +459,15 @@ function TicketRow({ ticket, showRequester, showAgent, now }: TicketRowProps) {
           <span className="font-semibold">{ticket.subject}</span>
         </Link>
       </td>
-      {showRequester && (
-        <td className="px-3 py-3.5 text-text-2">{displayName(ticket.requester)}</td>
-      )}
-      <td className="px-3 py-3.5">
+      {showRequester && <td className="px-3 py-2 text-text-2">{displayName(ticket.requester)}</td>}
+      <td className="px-3 py-2">
         <PriorityBadge priority={ticket.priority} />
       </td>
-      <td className="px-3 py-3.5">
+      <td className="px-3 py-2">
         <StatusBadge status={ticket.status} />
       </td>
       {showAgent && (
-        <td className="px-3 py-3.5">
+        <td className="px-3 py-2">
           {ticket.assignee ? (
             <span className="inline-flex items-center gap-2 text-text-2">
               <UserAvatar user={ticket.assignee} className="size-6.5 text-[0.6875rem]" />
@@ -477,12 +478,12 @@ function TicketRow({ ticket, showRequester, showAgent, now }: TicketRowProps) {
           )}
         </td>
       )}
-      <td className="px-3 py-3.5 text-text-3">
+      <td className="px-3 py-2 text-text-3">
         <time dateTime={ticket.updated_at} title={format.date(ticket.updated_at)}>
           {format.relative(ticket.updated_at)}
         </time>
       </td>
-      <td className="px-5 py-3.5 text-right">
+      <td className="px-4 py-2 text-right">
         {resolved ? (
           <span className="text-text-3">—</span>
         ) : (

@@ -12,6 +12,7 @@ import {
   type NewTicketInput,
   type Priority,
 } from '../api/tickets'
+import { PageHeader } from '../components/PageHeader'
 
 const FIELD_CLASSES =
   'rounded-md border border-line bg-bg px-3 text-sm text-text placeholder:text-text-3 disabled:cursor-not-allowed disabled:opacity-60'
@@ -117,10 +118,7 @@ export function NewTicket() {
       <Link to="/tickets" className="text-sm font-semibold text-accent-text hover:underline">
         ← {t('detail.back')}
       </Link>
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-bold tracking-tight">{t('newTicket.title')}</h1>
-        <p className="text-sm text-text-3">{t('newTicket.subtitle')}</p>
-      </div>
+      <PageHeader title={t('newTicket.title')} subtitle={t('newTicket.subtitle')} />
 
       <form
         onSubmit={submit}

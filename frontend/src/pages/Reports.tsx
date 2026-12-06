@@ -10,6 +10,8 @@ import {
   type ReportRange,
 } from '../api/metrics'
 import { displayName } from '../api/tickets'
+import { KpiCell, KpiStrip, Sparkline } from '../components/Kpi'
+import { PageHeader } from '../components/PageHeader'
 import { isoWeek, useFormatters } from '../i18n/format'
 import { downloadCsv, toCsv } from '../lib/csv'
 
@@ -17,7 +19,7 @@ const CREATED_COLOR = '#4c6fff'
 const RESOLVED_COLOR = '#0e7c66'
 const GRID_COLOR = '#eef0f3'
 const AXIS_TICK = { fontSize: 11, fill: '#5b6477' }
-const CARD = 'rounded-2xl border border-line bg-surface'
+const CARD = 'panel'
 
 function parseRange(value: string | null): ReportRange {
   return REPORT_RANGES.find((range) => range === value) ?? DEFAULT_REPORT_RANGE
@@ -79,8 +81,8 @@ function ReportTable({
   }
 
   return (
-    <section aria-labelledby={id} className={`${CARD} flex min-w-0 flex-col`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-5">
+    <section aria-labelledby={id} className={`${CARD} flex h-full min-w-0 flex-col`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="flex flex-col gap-1">
           <h2 id={id} className="font-display text-base font-semibold">
             {title}
@@ -99,11 +101,11 @@ function ReportTable({
         <table className="w-full min-w-120 text-sm">
           <thead>
             <tr className="border-y border-line bg-bg text-left text-xs text-text-2">
-              <th scope="col" className="px-6 py-2.5 font-semibold">
+              <th scope="col" className="px-5 py-2 font-semibold">
                 {firstHeader}
               </th>
               {headers.map((header) => (
-                <th key={header} scope="col" className="px-4 py-2.5 text-right font-semibold">
+                <th key={header} scope="col" className="px-4 py-2 text-right font-semibold">
                   {header}
                 </th>
               ))}
@@ -112,11 +114,11 @@ function ReportTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row.key} className="border-b border-line last:border-b-0">
-                <th scope="row" className="px-6 py-3 text-left font-medium">
+                <th scope="row" className="px-5 py-2.5 text-left font-medium">
                   {row.label}
                 </th>
                 {row.values.map((value, index) => (
-                  <td key={index} className="px-4 py-3 text-right tabular-nums">
+                  <td key={index} className="px-4 py-2.5 text-right tabular-nums">
                     {index === barColumn && row.share !== undefined ? (
                       <span className="flex items-center justify-end gap-2.5">
                         <span
@@ -141,11 +143,11 @@ function ReportTable({
           {total && (
             <tfoot>
               <tr className="border-t border-line bg-bg font-semibold">
-                <th scope="row" className="px-6 py-3 text-left">
+                <th scope="row" className="px-5 py-2.5 text-left">
                   {total.label}
                 </th>
                 {total.values.map((value, index) => (
-                  <td key={index} className="px-4 py-3 text-right tabular-nums">
+                  <td key={index} className="px-4 py-2.5 text-right tabular-nums">
                     {value}
                   </td>
                 ))}
@@ -159,17 +161,7 @@ function ReportTable({
 }
 
 function Skeleton({ className }: { className: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-2xl bg-line ${className}`} />
-}
-
-function Kpi({ title, value, note }: { title: string; value: string; note: string }) {
-  return (
-    <div className={`${CARD} flex flex-col gap-3 p-5`}>
-      <span className="text-sm font-medium text-text-2">{title}</span>
-      <span className="font-display text-4xl leading-none font-bold tracking-tight">{value}</span>
-      <span className="text-xs text-text-3">{note}</span>
-    </div>
-  )
+  return <div aria-hidden="true" className={`animate-pulse rounded-panel bg-line ${className}`} />
 }
 
 function Kpis({ data }: { data: MetricsReports }) {
@@ -179,18 +171,27 @@ function Kpis({ data }: { data: MetricsReports }) {
   const slaPercent = totals.resolved > 0 ? totals.sla_met / totals.resolved : null
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4">
-      <Kpi
+    <KpiStrip label={t('reportsPage.kpi.label')}>
+      <KpiCell
         title={t('reportsPage.kpi.created')}
         value={f.number(totals.created)}
         note={t('reportsPage.kpi.createdNote')}
+        trend={
+          <Sparkline values={data.weekly.map((week) => week.created)} className="text-accent" />
+        }
       />
-      <Kpi
+      <KpiCell
         title={t('reportsPage.kpi.resolved')}
         value={f.number(totals.resolved)}
         note={t('reportsPage.kpi.resolvedNote')}
+        trend={
+          <Sparkline
+            values={data.weekly.map((week) => week.resolved)}
+            className="text-st-resolved"
+          />
+        }
       />
-      <Kpi
+      <KpiCell
         title={t('reportsPage.kpi.avgTime')}
         value={
           totals.avg_hours === null
@@ -201,12 +202,12 @@ function Kpis({ data }: { data: MetricsReports }) {
         }
         note={t('reportsPage.kpi.avgTimeNote')}
       />
-      <Kpi
+      <KpiCell
         title={t('reportsPage.kpi.sla')}
         value={slaPercent === null ? '—' : f.number(slaPercent, { style: 'percent' })}
         note={t('reportsPage.kpi.slaNote', { met: totals.sla_met, total: totals.resolved })}
       />
-    </div>
+    </KpiStrip>
   )
 }
 
@@ -225,7 +226,7 @@ function WeeklyChart({ data }: { data: MetricsReports }) {
   })
 
   return (
-    <section aria-labelledby="h-weekly" className={`${CARD} flex min-w-0 flex-col gap-4 p-6`}>
+    <section aria-labelledby="h-weekly" className={`${CARD} flex min-w-0 flex-col gap-4 p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 id="h-weekly" className="font-display text-base font-semibold">
@@ -362,58 +363,64 @@ function Tables({ data }: { data: MetricsReports }) {
   }))
 
   return (
-    <>
-      <ReportTable
-        id="h-by-category"
-        title={t('reportsPage.byCategory.title')}
-        firstHeader={t('reportsPage.byCategory.name')}
-        headers={[col.created, col.resolved, col.avgTime, col.sla]}
-        rows={categories}
-        total={totalRow(t('reportsPage.total'))}
-        barColumn={1}
-        exportName="categorias"
-        range={data.range}
-      />
-      <ReportTable
-        id="h-by-priority"
-        title={t('reportsPage.byPriority.title')}
-        note={t('reportsPage.byPriority.note')}
-        firstHeader={t('reportsPage.byPriority.name')}
-        headers={[col.created, col.resolved, t('reportsPage.byPriority.avgVsTarget'), col.sla]}
-        rows={priorities}
-        csvHeaders={[
-          col.created,
-          col.resolved,
-          t('reportsPage.col.avgHours'),
-          t('reportsPage.col.targetHours'),
-          col.sla,
-        ]}
-        total={{
-          ...totalRow(t('reportsPage.total')),
-          csvValues: [
-            c.count(totals.created),
-            c.count(totals.resolved),
-            c.hoursNumber(totals.avg_hours),
-            '',
-            c.sla(totals.sla_met, totals.resolved),
-          ],
-        }}
-        barColumn={1}
-        exportName="prioridades"
-        range={data.range}
-      />
-      <ReportTable
-        id="h-by-agent"
-        title={t('reportsPage.byAgent.title')}
-        note={t('reportsPage.byAgent.note')}
-        firstHeader={t('reportsPage.byAgent.name')}
-        headers={[col.resolved, col.avgTime, col.sla]}
-        rows={agents}
-        barColumn={0}
-        exportName="agentes"
-        range={data.range}
-      />
-    </>
+    <div className="grid grid-cols-12 gap-4">
+      <div className="col-span-12 min-w-0 xl:col-span-6">
+        <ReportTable
+          id="h-by-category"
+          title={t('reportsPage.byCategory.title')}
+          firstHeader={t('reportsPage.byCategory.name')}
+          headers={[col.created, col.resolved, col.avgTime, col.sla]}
+          rows={categories}
+          total={totalRow(t('reportsPage.total'))}
+          barColumn={1}
+          exportName="categorias"
+          range={data.range}
+        />
+      </div>
+      <div className="col-span-12 min-w-0 xl:col-span-6">
+        <ReportTable
+          id="h-by-priority"
+          title={t('reportsPage.byPriority.title')}
+          note={t('reportsPage.byPriority.note')}
+          firstHeader={t('reportsPage.byPriority.name')}
+          headers={[col.created, col.resolved, t('reportsPage.byPriority.avgVsTarget'), col.sla]}
+          rows={priorities}
+          csvHeaders={[
+            col.created,
+            col.resolved,
+            t('reportsPage.col.avgHours'),
+            t('reportsPage.col.targetHours'),
+            col.sla,
+          ]}
+          total={{
+            ...totalRow(t('reportsPage.total')),
+            csvValues: [
+              c.count(totals.created),
+              c.count(totals.resolved),
+              c.hoursNumber(totals.avg_hours),
+              '',
+              c.sla(totals.sla_met, totals.resolved),
+            ],
+          }}
+          barColumn={1}
+          exportName="prioridades"
+          range={data.range}
+        />
+      </div>
+      <div className="col-span-12 min-w-0">
+        <ReportTable
+          id="h-by-agent"
+          title={t('reportsPage.byAgent.title')}
+          note={t('reportsPage.byAgent.note')}
+          firstHeader={t('reportsPage.byAgent.name')}
+          headers={[col.resolved, col.avgTime, col.sla]}
+          rows={agents}
+          barColumn={0}
+          exportName="agentes"
+          range={data.range}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -432,48 +439,48 @@ export function Reports() {
   const empty = data !== undefined && data.totals.created === 0 && data.totals.resolved === 0
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <header>
-          <h1 className="font-display text-2xl font-semibold">{t('nav.reports')}</h1>
-          <p className="mt-1 text-sm text-text-3">
-            {data
-              ? t('reportsPage.subtitleSince', {
-                  date: f.date(data.period_start, { dateStyle: 'medium' }),
-                })
-              : t('reportsPage.subtitle')}
-          </p>
-        </header>
-        <div
-          role="group"
-          aria-label={t('reportsPage.range.label')}
-          className="flex gap-0.5 rounded-xl border border-line bg-surface p-1 text-[0.8125rem] font-semibold"
-        >
-          {REPORT_RANGES.map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={option === range}
-              onClick={() =>
-                setParams(
-                  (previous) => {
-                    const next = new URLSearchParams(previous)
-                    if (option === DEFAULT_REPORT_RANGE) next.delete('range')
-                    else next.set('range', option)
-                    return next
-                  },
-                  { replace: true },
-                )
-              }
-              className={`min-h-9 rounded-lg px-3.5 ${
-                option === range ? 'bg-sidebar text-white' : 'text-text-2 hover:bg-bg'
-              }`}
-            >
-              {t(`reportsPage.range.${option}`)}
-            </button>
-          ))}
-        </div>
-      </div>
+    <section className="flex flex-col gap-5">
+      <PageHeader
+        title={t('nav.reports')}
+        subtitle={
+          data
+            ? t('reportsPage.subtitleSince', {
+                date: f.date(data.period_start, { dateStyle: 'medium' }),
+              })
+            : t('reportsPage.subtitle')
+        }
+        actions={
+          <div
+            role="group"
+            aria-label={t('reportsPage.range.label')}
+            className="flex gap-0.5 rounded-xl border border-line bg-surface p-1 text-[0.8125rem] font-semibold"
+          >
+            {REPORT_RANGES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={option === range}
+                onClick={() =>
+                  setParams(
+                    (previous) => {
+                      const next = new URLSearchParams(previous)
+                      if (option === DEFAULT_REPORT_RANGE) next.delete('range')
+                      else next.set('range', option)
+                      return next
+                    },
+                    { replace: true },
+                  )
+                }
+                className={`min-h-9 rounded-lg px-3.5 ${
+                  option === range ? 'bg-sidebar text-white' : 'text-text-2 hover:bg-bg'
+                }`}
+              >
+                {t(`reportsPage.range.${option}`)}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       {reports.isError ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-14 text-center">
@@ -488,17 +495,13 @@ export function Reports() {
         </div>
       ) : !data ? (
         <div aria-busy="true" aria-label={t('reportsPage.loading')} className="flex flex-col gap-4">
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4">
-            {[0, 1, 2, 3].map((key) => (
-              <Skeleton key={key} className="h-32" />
-            ))}
-          </div>
+          <Skeleton className="h-28" />
           <Skeleton className="h-80" />
         </div>
       ) : empty ? (
         <p className="py-14 text-center text-sm text-text-3">{t('reportsPage.empty')}</p>
       ) : (
-        <div className={`flex flex-col gap-6 ${reports.isPlaceholderData ? 'opacity-60' : ''}`}>
+        <div className={`flex flex-col gap-4 ${reports.isPlaceholderData ? 'opacity-60' : ''}`}>
           <Kpis data={data} />
           <WeeklyChart data={data} />
           <Tables data={data} />

@@ -1,15 +1,19 @@
 import { useTranslation } from 'react-i18next'
 import { useHealth } from '../api/health'
+import { PulseLine } from './PulseLine'
 
-/** Indicador del estado de la API en el pie del menú (texto + punto, nunca solo color). */
+/**
+ * Estado de la API como señal viva: latido mientras responde, línea plana si cae.
+ * El texto siempre acompaña al trazo (nunca solo color ni solo forma).
+ */
 export function ApiStatus() {
   const { t } = useTranslation()
   const { isError, isSuccess } = useHealth()
   const state = isSuccess ? 'online' : isError ? 'offline' : 'checking'
-  const dot = isSuccess ? 'bg-st-resolved' : isError ? 'bg-prio-urgent' : 'bg-chart-low'
+  const tone = isSuccess ? 'text-st-resolved' : isError ? 'text-chart-urgent' : 'text-chart-low'
   return (
     <p className="flex items-center gap-2 text-xs text-slate-300" aria-live="polite">
-      <span className={`size-2 rounded-full ${dot}`} aria-hidden="true" />
+      <PulseLine animated={isSuccess} beat={!isError} className={`h-3 w-9 shrink-0 ${tone}`} />
       {t('server.api')}: {t(`server.${state}`)}
     </p>
   )
