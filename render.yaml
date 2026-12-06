@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py flushexpiredtokens
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py flushexpiredtokens && python manage.py reset_demo --yes
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
     healthCheckPath: /api/v1/health/
     envVars:
@@ -17,4 +17,6 @@ services:
       - key: DATABASE_URL
         sync: false # se pega en el panel de Render (connection string de Neon)
       - key: CORS_ALLOWED_ORIGINS
-        sync: false # URL del frontend (Cloudflare Pages); se define en la fase 5
+        sync: false # URL del frontend en Cloudflare Pages (https://<proyecto>.pages.dev), sin barra final
+      - key: NUM_PROXIES
+        sync: false # proxies de Render delante de gunicorn (throttle por IP); valor verificado en el panel
