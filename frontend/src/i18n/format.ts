@@ -9,9 +9,10 @@ export function isoWeek(value: string): number {
   const date = new Date(value)
   const day = (date.getUTCDay() + 6) % 7
   date.setUTCDate(date.getUTCDate() - day + 3)
-  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4))
-  const week = 1 + Math.round(((date.getTime() - firstThursday.getTime()) / 86_400_000 - 3) / 7)
-  return week
+  // La semana 1 es la que contiene el 4 de enero; hay que descontar su día de la semana.
+  const jan4 = new Date(Date.UTC(date.getUTCFullYear(), 0, 4))
+  const jan4Day = (jan4.getUTCDay() + 6) % 7
+  return 1 + Math.round(((date.getTime() - jan4.getTime()) / 86_400_000 - 3 + jan4Day) / 7)
 }
 
 // Fechas y números con Intl según el idioma activo (brief §8).
