@@ -27,6 +27,12 @@
         "body": "Responde al solicitante y deja notas visibles solo para el equipo."
       }
     },
+    "preview": {
+      "open": "Abiertos",
+      "time": "Resolución media",
+      "resolved": "Resueltos",
+      "attention": "Requieren atención"
+    },
     "footer": "Pulso · proyecto de portfolio",
     "links": "Enlaces",
     "portfolio": "Portfolio"
@@ -85,7 +91,8 @@
       "avgTime": "Tiempo medio de resolución",
       "avgTimeNote": "De los resueltos en el periodo",
       "sla": "SLA cumplido",
-      "slaNote": "{{met}} de {{total}} resueltos a tiempo"
+      "slaNote": "{{met}} de {{total}} resueltos a tiempo",
+      "label": "Indicadores clave del periodo"
     },
     "weekly": {
       "title": "Creados frente a resueltos",
@@ -264,6 +271,7 @@
     }
   },
   "auth": {
+    "brandLead": "Cada ticket con su plazo, su estado y su historial, para saber siempre qué atender primero.",
     "restoring": "Restaurando la sesión…",
     "subtitle": "Gestión de tickets de soporte · demo con datos ficticios",
     "demo": {
@@ -325,7 +333,8 @@
       "targetMissed": "Objetivo: {{target}} · no cumplido",
       "noData": "Sin datos todavía",
       "resolved": "Resueltos · {{period}}",
-      "sla": "SLA: {{breached}} vencidos · {{atRisk}} en riesgo"
+      "sla": "SLA: {{breached}} vencidos · {{atRisk}} en riesgo",
+      "label": "Indicadores clave del panel"
     },
     "priority": {
       "title": "Abiertos por prioridad",

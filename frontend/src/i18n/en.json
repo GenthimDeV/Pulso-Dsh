@@ -27,6 +27,12 @@
         "body": "Reply to the requester and leave notes visible only to the team."
       }
     },
+    "preview": {
+      "open": "Open",
+      "time": "Avg. resolution",
+      "resolved": "Resolved",
+      "attention": "Needs attention"
+    },
     "footer": "Pulso · portfolio project",
     "links": "Links",
     "portfolio": "Portfolio"
@@ -85,7 +91,8 @@
       "avgTime": "Average resolution time",
       "avgTimeNote": "Of those resolved in the period",
       "sla": "SLA met",
-      "slaNote": "{{met}} of {{total}} resolved on time"
+      "slaNote": "{{met}} of {{total}} resolved on time",
+      "label": "Key indicators for the period"
     },
     "weekly": {
       "title": "Created vs resolved",
@@ -264,6 +271,7 @@
     }
   },
   "auth": {
+    "brandLead": "Every ticket with its deadline, status and history, so you always know what to handle first.",
     "restoring": "Restoring your session…",
     "subtitle": "Support ticket management · demo with fictional data",
     "demo": {
@@ -325,7 +333,8 @@
       "targetMissed": "Target: {{target}} · missed",
       "noData": "No data yet",
       "resolved": "Resolved · {{period}}",
-      "sla": "SLA: {{breached}} breached · {{atRisk}} at risk"
+      "sla": "SLA: {{breached}} breached · {{atRisk}} at risk",
+      "label": "Dashboard key indicators"
     },
     "priority": {
       "title": "Open by priority",

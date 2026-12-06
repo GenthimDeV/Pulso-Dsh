@@ -17,6 +17,7 @@ import {
   type TicketEvent,
 } from '../api/tickets'
 import { useAuth } from '../auth/AuthContext'
+import { PageHeader } from '../components/PageHeader'
 import { PriorityBadge, STATUS_DOT_CLASSES, UserAvatar } from '../components/TicketBadges'
 import { useFormatters } from '../i18n/format'
 import { useNow } from '../lib/useNow'
@@ -28,7 +29,7 @@ const STEP_BAR_CLASSES: Record<Status, string> = {
   resolved: 'bg-st-resolved',
 }
 
-const CARD_CLASSES = 'rounded-2xl border border-line bg-surface'
+const CARD_CLASSES = 'panel'
 const FIELD_CLASSES =
   'rounded-md border border-line bg-bg px-3 text-sm text-text placeholder:text-text-3 disabled:cursor-not-allowed disabled:opacity-60'
 
@@ -243,29 +244,29 @@ function TicketView({ ticket, isAgent, back }: TicketViewProps) {
   const knownAssignee = agents.data?.some((agent) => agent.id === ticket.assignee?.id) ?? false
 
   return (
-    <article className="flex flex-col gap-6">
+    <article className="flex flex-col gap-4">
       {back}
 
-      <section className={`${CARD_CLASSES} flex flex-col gap-6 p-6 sm:p-7`}>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-[1_1_26rem] flex-col gap-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm text-text-3">{ticket.code}</span>
-              <PriorityBadge priority={ticket.priority} />
-              <span className="rounded-full bg-prio-low-bg px-2.5 py-1 text-xs font-semibold text-prio-low">
-                {ticket.category.name}
-              </span>
-            </div>
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight">
-              {ticket.subject}
-            </h1>
-            <p className="text-sm text-text-3">
-              {t('detail.openedBy')}{' '}
-              <strong className="font-semibold text-text">{displayName(ticket.requester)}</strong> ·{' '}
-              <time dateTime={ticket.created_at}>{format.date(ticket.created_at)}</time>
-            </p>
-          </div>
-          <div className="flex flex-col items-start gap-2 sm:items-end">
+      <PageHeader
+        eyebrow={
+          <>
+            <span className="font-mono">{ticket.code}</span>
+            <PriorityBadge priority={ticket.priority} />
+            <span className="rounded-full bg-prio-low-bg px-2.5 py-1 text-xs font-semibold text-prio-low">
+              {ticket.category.name}
+            </span>
+          </>
+        }
+        title={ticket.subject}
+        subtitle={
+          <>
+            {t('detail.openedBy')}{' '}
+            <strong className="font-semibold text-text">{displayName(ticket.requester)}</strong> ·{' '}
+            <time dateTime={ticket.created_at}>{format.date(ticket.created_at)}</time>
+          </>
+        }
+        actions={
+          <div className="flex flex-col items-start gap-1.5 sm:items-end">
             <span
               className={`rounded-lg px-2.5 py-1.5 font-mono text-xs font-medium ${
                 late ? 'bg-prio-urgent-bg text-prio-urgent' : 'bg-prio-low-bg text-text-2'
@@ -277,8 +278,10 @@ function TicketView({ ticket, isAgent, back }: TicketViewProps) {
               {t('detail.slaTarget', { time: format.duration(target) })}
             </span>
           </div>
-        </div>
+        }
+      />
 
+      <section className={`${CARD_CLASSES} flex flex-col gap-4 p-4 sm:p-5`}>
         <ol aria-label={t('detail.stepper')} className="m-0 grid list-none grid-cols-4 gap-2 p-0">
           {STATUSES.map((status, index) => {
             const reached = index <= stepIndex
@@ -363,11 +366,8 @@ function TicketView({ ticket, isAgent, back }: TicketViewProps) {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <section
-          aria-labelledby="detail-conversation"
-          className="flex min-w-0 flex-[999_1_32rem] flex-col gap-4"
-        >
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <section aria-labelledby="detail-conversation" className="flex min-w-0 flex-col gap-3">
           <h2 id="detail-conversation" className="font-display text-lg font-semibold">
             {t('detail.conversation')}
           </h2>
@@ -390,10 +390,7 @@ function TicketView({ ticket, isAgent, back }: TicketViewProps) {
             />
           ))}
 
-          <form
-            onSubmit={submitComment}
-            className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4.5"
-          >
+          <form onSubmit={submitComment} className="panel flex flex-col gap-3 p-4">
             <label htmlFor="comment-body" className="text-[0.8125rem] font-semibold text-text-2">
               {t('detail.addComment')}
             </label>
@@ -437,11 +434,11 @@ function TicketView({ ticket, isAgent, back }: TicketViewProps) {
 
         <aside
           aria-label={t('detail.detailsLabel')}
-          className="flex min-w-0 flex-[1_1_18rem] flex-col gap-4"
+          className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
         >
           <section
             aria-labelledby="detail-details"
-            className={`${CARD_CLASSES} flex flex-col gap-4 p-5.5`}
+            className={`${CARD_CLASSES} flex flex-col gap-3 p-4`}
           >
             <h2 id="detail-details" className="font-display text-base font-semibold">
               {t('detail.details')}
@@ -492,7 +489,7 @@ function TicketView({ ticket, isAgent, back }: TicketViewProps) {
               )}
             </div>
 
-            <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
+            <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-text-3">{t('detail.status')}</dt>
               <dd className="m-0 flex items-center gap-2 font-semibold">
                 <span
@@ -538,7 +535,7 @@ function TicketView({ ticket, isAgent, back }: TicketViewProps) {
 
           <section
             aria-labelledby="detail-history"
-            className={`${CARD_CLASSES} flex flex-col gap-4 p-5.5`}
+            className={`${CARD_CLASSES} flex flex-col gap-3 p-4`}
           >
             <h2 id="detail-history" className="font-display text-base font-semibold">
               {t('detail.history')}
@@ -570,8 +567,8 @@ function MessageCard({ author, role, time, body, label, internal = false }: Mess
   const format = useFormatters()
   return (
     <article
-      className={`flex flex-col gap-3 rounded-2xl border p-5.5 ${
-        internal ? 'border-[#f2d78a] bg-[#fff8e1]' : 'border-line bg-surface'
+      className={`flex flex-col gap-3 rounded-[var(--radius-panel)] border p-4 ${
+        internal ? 'border-[#f2d78a] bg-[#fff8e1]' : 'panel'
       }`}
     >
       <div className="flex flex-wrap items-center gap-3">
@@ -644,7 +641,7 @@ function HistoryItem({ event, last }: { event: TicketEvent; last: boolean }) {
           className={`w-0.5 flex-1 ${last ? 'bg-transparent' : 'bg-line'}`}
         />
       </div>
-      <div className="flex flex-col gap-0.5 pb-4">
+      <div className="flex flex-col gap-0.5 pb-3">
         <span className="text-sm leading-snug">{text}</span>
         <span className="font-mono text-[0.6875rem] text-text-3">
           {format.date(event.created_at)} ·{' '}
