@@ -120,6 +120,11 @@
     }
   },
   "pages": {
+    "loading": "Cargando…",
+    "skipToContent": "Saltar al contenido",
+    "crashTitle": "Algo ha fallado",
+    "crashBody": "Esta pantalla no se pudo mostrar. Recarga la página o vuelve al inicio.",
+    "crashReload": "Recargar",
     "comingSoon": "Esta pantalla llega en una tarea posterior.",
     "notFound": "Página no encontrada",
     "backHome": "Volver al panel",

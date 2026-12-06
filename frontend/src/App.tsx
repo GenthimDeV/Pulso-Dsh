@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { queryClient } from './api/queryClient'
@@ -5,16 +6,20 @@ import { AuthProvider } from './auth/AuthContext'
 import { RequireAuth, RequireRole } from './auth/guards'
 import { AGENT_ONLY, ALL_ROLES } from './auth/roles'
 import { Layout } from './components/Layout'
-import { Agents } from './pages/Agents'
-import { Dashboard } from './pages/Dashboard'
 import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
 import { NoProfile } from './pages/NoProfile'
-import { NewTicket } from './pages/NewTicket'
 import { NotFound } from './pages/NotFound'
-import { Reports } from './pages/Reports'
-import { TicketDetail } from './pages/TicketDetail'
 import { TicketList } from './pages/TicketList'
+
+// Páginas pesadas (gráficas, detalle, formularios) en trozos aparte: el primer render no las descarga.
+const Agents = lazy(() => import('./pages/Agents').then((m) => ({ default: m.Agents })))
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })))
+const NewTicket = lazy(() => import('./pages/NewTicket').then((m) => ({ default: m.NewTicket })))
+const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })))
+const TicketDetail = lazy(() =>
+  import('./pages/TicketDetail').then((m) => ({ default: m.TicketDetail })),
+)
 
 export function App() {
   return (

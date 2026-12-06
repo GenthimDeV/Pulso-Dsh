@@ -35,6 +35,7 @@ import {
 import { useAuth } from '../auth/AuthContext'
 import { PriorityBadge, STATUS_DOT_CLASSES, UserAvatar } from '../components/TicketBadges'
 import { isoWeek, useFormatters } from '../i18n/format'
+import { useNow } from '../lib/useNow'
 
 const ACCENT = '#4c6fff'
 const TARGET_COLOR = '#0e7c66'
@@ -547,7 +548,7 @@ function Attention() {
         fetchTickets({ status, ordering: 'sla_due_at', pageSize: ATTENTION_ROWS }, signal),
     })),
   })
-  const now = Math.max(0, ...queries.map((query) => query.dataUpdatedAt))
+  const now = useNow()
   const loading = queries.some((query) => query.isPending)
   const failed = queries.some((query) => query.isError)
   const rows: TicketListItem[] = queries

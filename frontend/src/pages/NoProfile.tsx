@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { homeFor } from '../auth/roles'
 
@@ -7,6 +7,7 @@ import { homeFor } from '../auth/roles'
 export function NoProfile() {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
   // Esta pantalla es solo para usuarios sin rol: el resto vuelve a su inicio.
   if (user?.role) return <Navigate to={homeFor(user.role)} replace />
   return (
@@ -16,7 +17,7 @@ export function NoProfile() {
         <p className="mt-2 text-text-2">{t('auth.noProfile.body')}</p>
         <button
           type="button"
-          onClick={() => void logout()}
+          onClick={() => void logout().then(() => navigate('/login', { replace: true }))}
           className="mt-4 rounded-md bg-accent-text px-4 py-2 text-sm font-semibold text-white"
         >
           {t('auth.logout')}

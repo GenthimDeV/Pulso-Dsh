@@ -120,6 +120,11 @@
     }
   },
   "pages": {
+    "loading": "Loading…",
+    "skipToContent": "Skip to content",
+    "crashTitle": "Something went wrong",
+    "crashBody": "This screen couldn't be displayed. Reload the page or go back home.",
+    "crashReload": "Reload",
     "comingSoon": "This screen arrives in a later task.",
     "notFound": "Page not found",
     "backHome": "Back to the dashboard",

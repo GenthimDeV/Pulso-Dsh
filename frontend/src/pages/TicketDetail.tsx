@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../auth/AuthContext'
 import { PriorityBadge, STATUS_DOT_CLASSES, UserAvatar } from '../components/TicketBadges'
 import { useFormatters } from '../i18n/format'
+import { useNow } from '../lib/useNow'
 
 const STEP_BAR_CLASSES: Record<Status, string> = {
   open: 'bg-st-open',
@@ -130,25 +131,18 @@ export function TicketDetail() {
     )
   }
 
-  return (
-    <TicketView
-      ticket={ticket.data}
-      loadedAt={ticket.dataUpdatedAt}
-      isAgent={isAgent}
-      back={back}
-    />
-  )
+  return <TicketView ticket={ticket.data} isAgent={isAgent} back={back} />
 }
 
 interface TicketViewProps {
   ticket: TicketDetailData
   /** Instante de la última carga: referencia estable para el SLA (como en la lista). */
-  loadedAt: number
   isAgent: boolean
   back: React.ReactNode
 }
 
-function TicketView({ ticket, loadedAt, isAgent, back }: TicketViewProps) {
+function TicketView({ ticket, isAgent, back }: TicketViewProps) {
+  const loadedAt = useNow()
   const { t } = useTranslation()
   const format = useFormatters()
   const queryClient = useQueryClient()

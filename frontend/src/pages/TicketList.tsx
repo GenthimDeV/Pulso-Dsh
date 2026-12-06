@@ -23,6 +23,7 @@ import {
   UserAvatar,
 } from '../components/TicketBadges'
 import { useFormatters } from '../i18n/format'
+import { useNow } from '../lib/useNow'
 
 const SEARCH_DEBOUNCE_MS = 300
 const FIELD_CLASSES =
@@ -66,6 +67,7 @@ export function TicketList({ variant = 'all' }: TicketListProps) {
   const { user } = useAuth()
   const isAgent = user?.role === 'agent'
   const [params, setParams] = useSearchParams()
+  const now = useNow()
 
   const status = parseOption(params.get('status'), statuses)
   const priority = parseOption(params.get('priority'), PRIORITIES)
@@ -328,7 +330,7 @@ export function TicketList({ variant = 'all' }: TicketListProps) {
                   ticket={ticket}
                   showRequester={isAgent}
                   showAgent={!mine}
-                  now={list.dataUpdatedAt}
+                  now={now}
                 />
               ))}
             </tbody>

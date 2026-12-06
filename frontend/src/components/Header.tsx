@@ -86,7 +86,7 @@ export function Header() {
           </div>
           <button
             type="button"
-            onClick={() => void logout()}
+            onClick={() => void logout().then(() => navigate('/login', { replace: true }))}
             className="rounded-md border border-line px-3 py-2 text-sm font-medium hover:bg-bg"
           >
             {t('auth.logout')}
