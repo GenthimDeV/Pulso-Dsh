@@ -6,6 +6,7 @@ import { AuthProvider } from './auth/AuthContext'
 import { RequireAuth, RequireRole } from './auth/guards'
 import { AGENT_ONLY, ALL_ROLES } from './auth/roles'
 import { Layout } from './components/Layout'
+import { Agents } from './pages/Agents'
 import { Dashboard } from './pages/Dashboard'
 import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
@@ -36,7 +37,7 @@ export function App() {
                 <Route element={<RequireRole roles={AGENT_ONLY} />}>
                   <Route index element={<Dashboard />} />
                   <Route path="asignados" element={<TicketList variant="mine" />} />
-                  <Route path="agentes" element={<Placeholder title={t('nav.agents')} />} />
+                  <Route path="agentes" element={<Agents />} />
                   <Route path="informes" element={<Placeholder title={t('nav.reports')} />} />
                 </Route>
               </Route>

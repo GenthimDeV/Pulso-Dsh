@@ -58,6 +58,14 @@
     "network": "No se pudo conectar con el servidor.",
     "unknown": "Ha ocurrido un error inesperado."
   },
+  "agentsPage": {
+    "subtitle": "Carga actual de cada agente activo · datos ficticios",
+    "load": "Carga",
+    "ofCapacity": "{{total}} de {{capacity}}",
+    "over": "Por encima de su capacidad",
+    "viewTickets": "Ver sus tickets",
+    "viewTicketsOf": "Ver los tickets de {{name}}"
+  },
   "pages": {
     "comingSoon": "Esta pantalla llega en una tarea posterior.",
     "notFound": "Página no encontrada",

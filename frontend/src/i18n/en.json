@@ -58,6 +58,14 @@
     "network": "Could not reach the server.",
     "unknown": "An unexpected error occurred."
   },
+  "agentsPage": {
+    "subtitle": "Current load of every active agent · fictional data",
+    "load": "Load",
+    "ofCapacity": "{{total}} of {{capacity}}",
+    "over": "Over capacity",
+    "viewTickets": "View their tickets",
+    "viewTicketsOf": "View {{name}}'s tickets"
+  },
   "pages": {
     "comingSoon": "This screen arrives in a later task.",
     "notFound": "Page not found",
