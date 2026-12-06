@@ -226,6 +226,18 @@ class MetricsSummaryView(APIView):
         return Response(metrics.summary(range_code))
 
 
+class MetricsReportsView(APIView):
+    """`GET /metrics/reports/?range=4w|12w` (solo agentes)."""
+
+    permission_classes = [IsAgent]
+
+    def get(self, request):
+        range_code = request.query_params.get("range") or metrics.DEFAULT_REPORT_RANGE
+        if range_code not in metrics.REPORT_RANGES:
+            raise ValidationError({"range": "invalid_choice"})
+        return Response(metrics.reports(range_code))
+
+
 class AgentListView(APIView):
     """`GET /agents/`: agentes con su carga frente a la capacidad (solo agentes)."""
 

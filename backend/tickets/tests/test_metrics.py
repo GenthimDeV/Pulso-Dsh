@@ -58,9 +58,9 @@ def make_ticket(requester, category):
         resolved = hours_ago(resolved_hours_ago) if resolved_hours_ago is not None else None
         if resolved is not None:
             kwargs["status"] = S.RESOLVED
+        kwargs.setdefault("category", category)
         return Ticket.objects.create(
             requester=requester,
-            category=category,
             created_at=created,
             resolved_at=resolved,
             **kwargs,
@@ -297,3 +297,111 @@ def test_transiciones_rechazadas_cuentan_en_el_periodo(make_ticket, agent):
         "count": 0,
         "latest": None,
     }
+
+
+# --- Informes (5.6) -------------------------------------------------------------
+
+REPORTS_URL = "/api/v1/metrics/reports/"
+
+
+def test_informe_vacio_devuelve_ceros_y_semanas_completas(category, agent):
+    data = metrics.reports("4w", now=NOW)
+    assert data["totals"] == {"created": 0, "resolved": 0, "avg_hours": None, "sla_met": 0}
+    assert len(data["weekly"]) == 4
+    assert all(w["created"] == 0 and w["resolved"] == 0 for w in data["weekly"])
+    assert data["weekly"][-1]["week_start"] == datetime(2026, 11, 9, tzinfo=UTC)
+    assert [row["priority"] for row in data["by_priority"]] == ["urgent", "high", "medium", "low"]
+    assert [row["sla_target_hours"] for row in data["by_priority"]] == [2, 8, 24, 72]
+    assert data["by_category"][0]["name"] == "Redes" and data["by_category"][0]["created"] == 0
+    assert data["by_agent"][0]["username"] == "marta" and data["by_agent"][0]["resolved"] == 0
+
+
+def test_informe_cifras_con_datos_controlados(make_ticket, agent, other_agent, category):
+    other_cat = Category.objects.create(name="Software")
+    # Creado y resuelto en 4 h (HIGH, SLA 8 h: cumple), esta semana, de marta.
+    make_ticket(created_hours_ago=6, resolved_hours_ago=2, priority=P.HIGH, assignee=agent)
+    # Resuelto en 10 h (HIGH, SLA 8 h: incumple), esta semana, de luis, otra categoría.
+    make_ticket(
+        created_hours_ago=12,
+        resolved_hours_ago=2,
+        priority=P.HIGH,
+        assignee=other_agent,
+        category=other_cat,
+    )
+    # Creado hace 10 días (semana anterior), sigue abierto.
+    make_ticket(created_hours_ago=24 * 10, priority=P.LOW)
+    # Creado antes de la ventana de 4w y resuelto dentro: cuenta como resuelto, no como creado.
+    make_ticket(
+        created_hours_ago=24 * 40, resolved_hours_ago=24 * 3, priority=P.LOW, assignee=agent
+    )
+    # Fuera de la ventana por completo.
+    make_ticket(created_hours_ago=24 * 90, resolved_hours_ago=24 * 80, priority=P.LOW)
+
+    data = metrics.reports("4w", now=NOW)
+
+    assert data["totals"]["created"] == 3
+    assert data["totals"]["resolved"] == 3
+    assert data["totals"]["sla_met"] == 1  # solo el primero; el de baja prioridad tardó más de 72 h
+    weekly = {w["week_start"]: w for w in data["weekly"]}
+    this_week = weekly[datetime(2026, 11, 9, tzinfo=UTC)]
+    assert this_week["created"] == 2 and this_week["resolved"] == 2
+    assert sum(w["created"] for w in data["weekly"]) == data["totals"]["created"]
+    assert sum(w["resolved"] for w in data["weekly"]) == data["totals"]["resolved"]
+
+    cats = {row["name"]: row for row in data["by_category"]}
+    assert cats["Redes"]["created"] == 2 and cats["Redes"]["resolved"] == 2
+    assert cats["Software"]["created"] == 1 and cats["Software"]["resolved"] == 1
+    assert sum(row["created"] for row in data["by_category"]) == data["totals"]["created"]
+
+    prios = {row["priority"]: row for row in data["by_priority"]}
+    assert prios["high"]["resolved"] == 2 and prios["high"]["avg_hours"] == 7.0
+    assert prios["high"]["sla_met"] == 1
+    assert prios["urgent"]["created"] == 0 and prios["urgent"]["avg_hours"] is None
+    assert sum(row["resolved"] for row in data["by_priority"]) == data["totals"]["resolved"]
+
+    agents = {row["username"]: row for row in data["by_agent"]}
+    assert agents["marta"]["resolved"] == 2 and agents["marta"]["sla_met"] == 1
+    assert agents["luis"]["resolved"] == 1 and agents["luis"]["sla_met"] == 0
+    assert agents["luis"]["avg_hours"] == 10.0
+
+
+def test_informe_12w_incluye_lo_que_4w_deja_fuera(make_ticket):
+    make_ticket(created_hours_ago=24 * 50, resolved_hours_ago=24 * 49)
+    assert metrics.reports("4w", now=NOW)["totals"]["resolved"] == 0
+    assert metrics.reports("12w", now=NOW)["totals"]["resolved"] == 1
+
+
+def test_el_informe_usa_un_numero_fijo_de_consultas(make_ticket, agent, other_agent):
+    for i in range(15):
+        make_ticket(created_hours_ago=i + 3, resolved_hours_ago=1, assignee=agent)
+    with CaptureQueriesContext(connection) as queries:
+        metrics.reports("12w", now=NOW)
+    assert len(queries) == 6  # totales, semanas (2), categoría, prioridad, agente
+
+
+def test_informe_por_api_y_rango_por_defecto(agent, make_ticket):
+    make_ticket(created_hours_ago=3, resolved_hours_ago=1, priority=P.HIGH)
+    body = client_for(agent).get(REPORTS_URL).json()
+    assert body["range"] == "12w"
+    assert len(body["weekly"]) == 12
+    assert body["totals"]["resolved"] == 1
+
+
+@pytest.mark.parametrize("value", ["4w", "12w"])
+def test_informe_rangos_validos(agent, value):
+    response = client_for(agent).get(REPORTS_URL, {"range": value})
+    assert response.status_code == 200
+    assert response.json()["range"] == value
+
+
+@pytest.mark.parametrize("value", ["7d", "52w", "12W", "%00"])
+def test_informe_rango_invalido_da_400_con_codigo(agent, value):
+    response = client_for(agent).get(REPORTS_URL, {"range": value})
+    assert response.status_code == 400
+    assert response.json() == {"range": "invalid_choice"}
+
+
+def test_informe_permisos(agent, requester):
+    assert client_for(agent).get(REPORTS_URL).status_code == 200
+    assert client_for(requester).get(REPORTS_URL).status_code == 403
+    assert client_for().get(REPORTS_URL).status_code == 401

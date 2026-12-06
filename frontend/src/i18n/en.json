@@ -66,6 +66,59 @@
     "viewTickets": "View their tickets",
     "viewTicketsOf": "View {{name}}'s tickets"
   },
+  "reportsPage": {
+    "subtitle": "Week-by-week analysis · fictional data",
+    "subtitleSince": "Since {{date}} · fictional data",
+    "loading": "Loading reports…",
+    "error": "Reports could not be loaded.",
+    "empty": "No tickets were created or resolved in this period.",
+    "range": {
+      "label": "Period",
+      "4w": "4 weeks",
+      "12w": "12 weeks"
+    },
+    "kpi": {
+      "created": "Created",
+      "createdNote": "New tickets in the period",
+      "resolved": "Resolved",
+      "resolvedNote": "Tickets closed in the period",
+      "avgTime": "Average resolution time",
+      "avgTimeNote": "Of those resolved in the period",
+      "sla": "SLA met",
+      "slaNote": "{{met}} of {{total}} resolved on time"
+    },
+    "weekly": {
+      "title": "Created vs resolved",
+      "subtitle": "Per week; the last one is in progress",
+      "created": "Created",
+      "resolved": "Resolved",
+      "weekOf": "{{label}} · from {{date}}",
+      "summary": "Weekly bar chart: {{created}} tickets created and {{resolved}} resolved over {{weeks}} weeks."
+    },
+    "exportCsv": "Export CSV",
+    "total": "Total",
+    "col": {
+      "created": "Created",
+      "resolved": "Resolved",
+      "avgTime": "Average time",
+      "sla": "SLA met"
+    },
+    "byCategory": {
+      "title": "By category",
+      "name": "Category"
+    },
+    "byPriority": {
+      "title": "By priority",
+      "note": "Average time is compared with each priority's SLA target (average / target).",
+      "name": "Priority",
+      "avgVsTarget": "Average / target"
+    },
+    "byAgent": {
+      "title": "By agent",
+      "note": "Resolved tickets are credited to the currently assigned agent; unassigned ones are not listed here.",
+      "name": "Agent"
+    }
+  },
   "pages": {
     "comingSoon": "This screen arrives in a later task.",
     "notFound": "Page not found",

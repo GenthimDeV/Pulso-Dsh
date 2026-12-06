@@ -66,6 +66,59 @@
     "viewTickets": "Ver sus tickets",
     "viewTicketsOf": "Ver los tickets de {{name}}"
   },
+  "reportsPage": {
+    "subtitle": "Análisis por semanas · datos ficticios",
+    "subtitleSince": "Desde el {{date}} · datos ficticios",
+    "loading": "Cargando los informes…",
+    "error": "No se pudieron cargar los informes.",
+    "empty": "No hay tickets creados ni resueltos en este periodo.",
+    "range": {
+      "label": "Periodo",
+      "4w": "4 semanas",
+      "12w": "12 semanas"
+    },
+    "kpi": {
+      "created": "Creados",
+      "createdNote": "Tickets nuevos en el periodo",
+      "resolved": "Resueltos",
+      "resolvedNote": "Tickets cerrados en el periodo",
+      "avgTime": "Tiempo medio de resolución",
+      "avgTimeNote": "De los resueltos en el periodo",
+      "sla": "SLA cumplido",
+      "slaNote": "{{met}} de {{total}} resueltos a tiempo"
+    },
+    "weekly": {
+      "title": "Creados frente a resueltos",
+      "subtitle": "Por semana; la última está en curso",
+      "created": "Creados",
+      "resolved": "Resueltos",
+      "weekOf": "{{label}} · desde el {{date}}",
+      "summary": "Gráfica de barras por semana: {{created}} tickets creados y {{resolved}} resueltos en {{weeks}} semanas."
+    },
+    "exportCsv": "Exportar CSV",
+    "total": "Total",
+    "col": {
+      "created": "Creados",
+      "resolved": "Resueltos",
+      "avgTime": "Tiempo medio",
+      "sla": "SLA cumplido"
+    },
+    "byCategory": {
+      "title": "Por categoría",
+      "name": "Categoría"
+    },
+    "byPriority": {
+      "title": "Por prioridad",
+      "note": "El tiempo medio se compara con el objetivo de SLA de cada prioridad (medio / objetivo).",
+      "name": "Prioridad",
+      "avgVsTarget": "Medio / objetivo"
+    },
+    "byAgent": {
+      "title": "Por agente",
+      "note": "Los resueltos se atribuyen al agente asignado actualmente; los que no tienen asignado no aparecen aquí.",
+      "name": "Agente"
+    }
+  },
   "pages": {
     "comingSoon": "Esta pantalla llega en una tarea posterior.",
     "notFound": "Página no encontrada",

@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from accounts.models import Profile
 
-from .models import RejectedTransition, Ticket
+from .models import Category, RejectedTransition, Ticket
 
 Status = Ticket.Status
 Priority = Ticket.Priority
@@ -202,3 +202,137 @@ def agent_loads():
         }
         for agent in agents
     ]
+
+
+# --- Informes (5.6) -------------------------------------------------------------
+
+REPORT_RANGES = {"4w": 4, "12w": 12}
+DEFAULT_REPORT_RANGE = "12w"
+
+
+def _hours(value):
+    return round(value.total_seconds() / 3600, 2) if value is not None else None
+
+
+def _report_aggregates(prefix, first_week, now):
+    """Agregados del periodo de un grupo; `prefix` es la ruta al ticket ("" o "tickets__").
+
+    creado = `created_at` en la ventana; resuelto = `resolved_at` en la ventana; SLA cumplido =
+    resuelto del periodo con `resolved_at <= sla_due_at`.
+    """
+    created = Q(**{f"{prefix}created_at__gte": first_week, f"{prefix}created_at__lte": now})
+    resolved = Q(**{f"{prefix}resolved_at__gte": first_week, f"{prefix}resolved_at__lte": now})
+    duration = ExpressionWrapper(
+        F(f"{prefix}resolved_at") - F(f"{prefix}created_at"), output_field=DurationField()
+    )
+    met = resolved & Q(**{f"{prefix}resolved_at__lte": F(f"{prefix}sla_due_at")})
+    pk = f"{prefix}pk" if prefix else "pk"
+    return {
+        "created": Count(pk, filter=created),
+        "resolved": Count(pk, filter=resolved),
+        "avg": Avg(duration, filter=resolved),
+        "sla_met": Count(pk, filter=met),
+    }
+
+
+def _weekly_counts(field, first_week, now):
+    rows = (
+        Ticket.objects.filter(**{f"{field}__gte": first_week, f"{field}__lte": now})
+        .annotate(week=TruncWeek(field))
+        .values("week")
+        .annotate(n=Count("pk"))
+    )
+    return {row["week"]: row["n"] for row in rows}
+
+
+def reports(range_code=DEFAULT_REPORT_RANGE, now=None):
+    """Informe por periodo (semanas completas hasta la actual, que va a medias). Solo agregados."""
+    now = now or timezone.now()
+    weeks = REPORT_RANGES[range_code]
+    first_week = _week_start(now) - timedelta(weeks=weeks - 1)
+
+    totals = Ticket.objects.aggregate(**_report_aggregates("", first_week, now))
+    created_by_week = _weekly_counts("created_at", first_week, now)
+    resolved_by_week = _weekly_counts("resolved_at", first_week, now)
+    weekly = []
+    for i in range(weeks):
+        start = first_week + timedelta(weeks=i)
+        weekly.append(
+            {
+                "week_start": start,
+                "created": created_by_week.get(start, 0),
+                "resolved": resolved_by_week.get(start, 0),
+            }
+        )
+
+    categories = Category.objects.annotate(
+        **_report_aggregates("tickets__", first_week, now)
+    ).order_by("name")
+    by_category = [
+        {
+            "id": row.pk,
+            "name": row.name,
+            "created": row.created,
+            "resolved": row.resolved,
+            "avg_hours": _hours(row.avg),
+            "sla_met": row.sla_met,
+        }
+        for row in categories
+    ]
+
+    priority_rows = {
+        row["priority"]: row
+        for row in Ticket.objects.values("priority").annotate(
+            **_report_aggregates("", first_week, now)
+        )
+    }
+    by_priority = []
+    for code in Priority.values:
+        row = priority_rows.get(code, {})
+        by_priority.append(
+            {
+                "priority": code,
+                "sla_target_hours": Ticket.SLA_HOURS[code],
+                "created": row.get("created", 0),
+                "resolved": row.get("resolved", 0),
+                "avg_hours": _hours(row.get("avg")),
+                "sla_met": row.get("sla_met", 0),
+            }
+        )
+
+    agents = (
+        get_user_model()
+        .objects.filter(profile__role=Profile.Role.AGENT, is_active=True)
+        .annotate(**_report_aggregates("assigned_tickets__", first_week, now))
+        .select_related("profile")
+        .order_by("first_name", "username")
+    )
+    by_agent = [
+        {
+            "id": agent.pk,
+            "username": agent.username,
+            "first_name": agent.first_name,
+            "last_name": agent.last_name,
+            "team": agent.profile.team,
+            "resolved": agent.resolved,
+            "avg_hours": _hours(agent.avg),
+            "sla_met": agent.sla_met,
+        }
+        for agent in agents
+    ]
+
+    return {
+        "range": range_code,
+        "generated_at": now,
+        "period_start": first_week,
+        "totals": {
+            "created": totals["created"],
+            "resolved": totals["resolved"],
+            "avg_hours": _hours(totals["avg"]),
+            "sla_met": totals["sla_met"],
+        },
+        "weekly": weekly,
+        "by_category": by_category,
+        "by_priority": by_priority,
+        "by_agent": by_agent,
+    }

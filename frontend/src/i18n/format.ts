@@ -4,6 +4,16 @@ const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
 
+/** Número de semana ISO de una fecha (para las etiquetas "S46"). */
+export function isoWeek(value: string): number {
+  const date = new Date(value)
+  const day = (date.getUTCDay() + 6) % 7
+  date.setUTCDate(date.getUTCDate() - day + 3)
+  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4))
+  const week = 1 + Math.round(((date.getTime() - firstThursday.getTime()) / 86_400_000 - 3) / 7)
+  return week
+}
+
 // Fechas y números con Intl según el idioma activo (brief §8).
 export function useFormatters() {
   const { t, i18n } = useTranslation()

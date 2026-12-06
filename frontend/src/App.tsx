@@ -1,6 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 import { queryClient } from './api/queryClient'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireAuth, RequireRole } from './auth/guards'
@@ -13,12 +12,11 @@ import { Login } from './pages/Login'
 import { NoProfile } from './pages/NoProfile'
 import { NewTicket } from './pages/NewTicket'
 import { NotFound } from './pages/NotFound'
-import { Placeholder } from './pages/Placeholder'
+import { Reports } from './pages/Reports'
 import { TicketDetail } from './pages/TicketDetail'
 import { TicketList } from './pages/TicketList'
 
 export function App() {
-  const { t } = useTranslation()
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -38,7 +36,7 @@ export function App() {
                   <Route index element={<Dashboard />} />
                   <Route path="asignados" element={<TicketList variant="mine" />} />
                   <Route path="agentes" element={<Agents />} />
-                  <Route path="informes" element={<Placeholder title={t('nav.reports')} />} />
+                  <Route path="informes" element={<Reports />} />
                 </Route>
               </Route>
             </Route>

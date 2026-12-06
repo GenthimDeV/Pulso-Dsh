@@ -34,7 +34,7 @@ import {
 } from '../api/tickets'
 import { useAuth } from '../auth/AuthContext'
 import { PriorityBadge, STATUS_DOT_CLASSES, UserAvatar } from '../components/TicketBadges'
-import { useFormatters } from '../i18n/format'
+import { isoWeek, useFormatters } from '../i18n/format'
 
 const ACCENT = '#4c6fff'
 const TARGET_COLOR = '#0e7c66'
@@ -59,16 +59,6 @@ const CARD = 'rounded-2xl border border-line bg-surface'
 
 function parseRange(value: string | null): Range {
   return RANGES.find((range) => range === value) ?? DEFAULT_RANGE
-}
-
-/** Número de semana ISO de una fecha (para las etiquetas "S46"). */
-function isoWeek(value: string): number {
-  const date = new Date(value)
-  const day = (date.getUTCDay() + 6) % 7
-  date.setUTCDate(date.getUTCDate() - day + 3)
-  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4))
-  const week = 1 + Math.round(((date.getTime() - firstThursday.getTime()) / 86_400_000 - 3) / 7)
-  return week
 }
 
 function greetingKey(hour: number): 'morning' | 'afternoon' | 'evening' {
